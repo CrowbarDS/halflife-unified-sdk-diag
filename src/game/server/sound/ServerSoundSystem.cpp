@@ -14,6 +14,7 @@
  ****/
 
 #include "cbase.h"
+#include "diag.h"
 #include "pm_defs.h"
 #include "pm_shared.h"
 #include "MapState.h"
@@ -63,6 +64,7 @@ void ServerSoundSystem::EmitSound(CBaseEntity* entity, int channel, const char* 
 {
 	if (sample && *sample == '!')
 	{
+		Diag_Say(entity, sample);
 		sentences::SentenceIndexName name;
 		if (sentences::g_Sentences.LookupSentence(entity, sample, &name) >= 0)
 			EmitSoundSentence(entity, channel, name.c_str(), volume, attenuation, flags, pitch);

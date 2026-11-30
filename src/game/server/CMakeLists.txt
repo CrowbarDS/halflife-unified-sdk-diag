@@ -30,6 +30,8 @@ target_sources(server PRIVATE
 	CGlobalState.cpp
 	CGlobalState.h
 	client.cpp
+	diag.cpp
+	diag.h
 	client.h
 	ClientCommandRegistry.cpp
 	ClientCommandRegistry.h

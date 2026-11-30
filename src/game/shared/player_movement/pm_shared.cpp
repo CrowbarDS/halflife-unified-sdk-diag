@@ -42,6 +42,7 @@ Vector vJumpAngles;
 static bool pm_shared_initialized = false;
 
 playermove_t* pmove = nullptr;
+pm_diag_ladder_t pm_diag_ladder;
 
 // Ducking time
 #define TIME_TO_DUCK 0.4
@@ -2003,6 +2004,17 @@ void PM_LadderMove(physent_t* pLadder)
 
 	pmove->gravity = 0;
 	PM_TraceModel(pLadder, pmove->origin, ladderCenter, &trace);
+	if (0 != pmove->server)
+	{
+		pm_diag_ladder.on = 1;
+		pm_diag_ladder.ent = pLadder->info;
+		pm_diag_ladder.onfloor = onFloor ? 1 : 0;
+		pm_diag_ladder.frac = trace.fraction;
+		pm_diag_ladder.hit = trace.fraction != 1.0f;
+		for (int i = 0; i < 3; ++i)
+			pm_diag_ladder.normal[i] = trace.plane.normal[i];
+		pm_diag_ladder.fwd = pm_diag_ladder.right = 0;
+	}
 	if (trace.fraction != 1.0)
 	{
 		float forward = 0, right = 0;
@@ -2037,6 +2049,11 @@ void PM_LadderMove(physent_t* pLadder)
 		if ((pmove->cmd.buttons & IN_MOVERIGHT) != 0)
 		{
 			right += flSpeed;
+		}
+		if (0 != pmove->server)
+		{
+			pm_diag_ladder.fwd = forward;
+			pm_diag_ladder.right = right;
 		}
 
 		if ((pmove->cmd.buttons & IN_JUMP) != 0)
@@ -2885,6 +2902,8 @@ void PM_PlayerMove(qboolean server)
 
 	// Are we running server code?
 	pmove->server = server;
+	if (0 != server)
+		pm_diag_ladder.on = 0;
 
 	// Adjust speeds etc.
 	PM_CheckParamters();

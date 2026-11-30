@@ -590,6 +590,9 @@ void CL_AdjustAngles(float frametime, Vector& viewangles)
  *	@details if active == 1 then we are 1) not playing back demos ( where our commands are ignored ) and
  *	2 ) we have finished signing on to server
  */
+void Diag_ClientInit();
+void Diag_ClientMove(usercmd_t* cmd, int active);
+
 void DLLEXPORT CL_CreateMove(float frametime, usercmd_t* cmd, int active)
 {
 	float spd;
@@ -693,6 +696,9 @@ void DLLEXPORT CL_CreateMove(float frametime, usercmd_t* cmd, int active)
 	{
 		cmd->viewangles = oldangles;
 	}
+
+	// The diagnostic script, when one is playing, has the last word.
+	Diag_ClientMove(cmd, active);
 }
 
 /**
@@ -835,6 +841,7 @@ void CL_ResetButtonBits(int bits)
 
 void InitInput()
 {
+	Diag_ClientInit();
 	gEngfuncs.pfnAddCommand("+moveup", IN_UpDown);
 	gEngfuncs.pfnAddCommand("-moveup", IN_UpUp);
 	gEngfuncs.pfnAddCommand("+movedown", IN_DownDown);

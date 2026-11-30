@@ -21,6 +21,7 @@
 #include <EASTL/fixed_vector.h>
 
 #include "cbase.h"
+#include "diag.h"
 #include "func_break.h"
 #include "UserMessages.h"
 
@@ -1042,6 +1043,7 @@ void RadiusDamage(Vector vecSrc, CBaseEntity* inflictor, CBaseEntity* attacker, 
 	else
 		falloff = 1.0;
 
+	Diag_RadiusDamage(vecSrc, inflictor, flDamage, flRadius, bitsDamageType);
 	const bool bInWater = (UTIL_PointContents(vecSrc) == CONTENTS_WATER);
 
 	vecSrc.z += 1; // in case grenade is lying on the ground
@@ -1473,6 +1475,7 @@ Vector CBaseEntity::FireBulletsPlayer(unsigned int cShots, Vector vecSrc, Vector
 
 		vecEnd = vecSrc + vecDir * flDistance;
 		UTIL_TraceLine(vecSrc, vecEnd, dont_ignore_monsters, edict() /*pentIgnore*/, &tr);
+		Diag_Shot(vecSrc, vecDirShooting, x, y, vecSpread, shared_rand, (int)iShot, tr.vecEndPos, tr.flFraction, tr.pHit);
 
 		// do damage, paint decals
 		if (tr.flFraction != 1.0)
@@ -1624,6 +1627,7 @@ void CBaseEntity::TraceBleed(float flDamage, Vector vecDir, TraceResult* ptr, in
 		cCount = 4;
 	}
 
+	Diag_Bleed(edict(), ptr->vecEndPos, vecDir, flDamage, cCount, flNoise);
 	for (i = 0; i < cCount; i++)
 	{
 		vecTraceDir = vecDir * -1; // trace in the opposite direction the shot came from (the direction the shot is going)

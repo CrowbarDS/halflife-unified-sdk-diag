@@ -22,6 +22,7 @@
 #include <EASTL/fixed_string.h>
 
 #include "cbase.h"
+#include "diag.h"
 #include "CCorpse.h"
 #include "AmmoTypeSystem.h"
 #include "player.h"
@@ -305,6 +306,7 @@ static const char* m_szSquadClasses[] =
 
 bool CBasePlayer::TakeDamage(CBaseEntity* inflictor, CBaseEntity* attacker, float flDamage, int bitsDamageType)
 {
+	DiagHurtScope diagHurt(pev, inflictor, flDamage, bitsDamageType);
 	// have suit diagnose the problem - ie: report damage type
 	int bitsDamage = bitsDamageType;
 	bool ffound = true;

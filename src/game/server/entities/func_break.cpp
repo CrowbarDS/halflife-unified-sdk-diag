@@ -14,6 +14,7 @@
  ****/
 
 #include "cbase.h"
+#include "diag.h"
 #include "func_break.h"
 #include "explode.h"
 
@@ -879,6 +880,7 @@ void CPushable::Touch(CBaseEntity* pOther)
 void CPushable::Move(CBaseEntity* pOther, bool push)
 {
 	bool playerTouch = false;
+	DiagPushScope diag(pev, pOther->pev, push ? 1 : 0);
 
 	// Is entity standing on this pushable ?
 	if (FBitSet(pOther->pev->flags, FL_ONGROUND) && pOther->GetGroundEntity() == this)
@@ -887,6 +889,7 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 		if (pev->waterlevel > WaterLevel::Dry)
 			pev->velocity.z += pOther->pev->velocity.z * 0.1;
 
+		diag.result = DIAG_PUSH_RIDE;
 		return;
 	}
 
@@ -894,7 +897,10 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 	if (pOther->IsPlayer())
 	{
 		if (push && (pOther->pev->button & (IN_FORWARD | IN_USE)) == 0) // Don't push unless the player is pushing forward and NOT use (pull)
+		{
+			diag.result = DIAG_PUSH_BUTTONS;
 			return;
+		}
 		playerTouch = true;
 	}
 
@@ -905,7 +911,10 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 		if ((pOther->pev->flags & FL_ONGROUND) == 0) // Don't push away from jumping/falling players unless in water
 		{
 			if (pev->waterlevel < WaterLevel::Feet)
+			{
+				diag.result = DIAG_PUSH_AIR;
 				return;
+			}
 			else
 				factor = 0.1;
 		}

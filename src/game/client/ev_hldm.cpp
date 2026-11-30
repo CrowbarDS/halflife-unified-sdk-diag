@@ -239,6 +239,8 @@ char* EV_HLDM_DamageDecal(physent_t* pe)
 	return decalname;
 }
 
+void Diag_ClientDecal(const float* at, const float* normal, const char* name, int entity);
+
 void EV_HLDM_GunshotDecalTrace(pmtrace_t* pTrace, char* decalName)
 {
 	int iRand;
@@ -269,6 +271,8 @@ void EV_HLDM_GunshotDecalTrace(pmtrace_t* pTrace, char* decalName)
 	}
 
 	// Only decal brush models such as the world etc.
+	if (decalName && '\0' != decalName[0])
+		Diag_ClientDecal(pTrace->endpos, pTrace->plane.normal, decalName, gEngfuncs.pEventAPI->EV_IndexFromTrace(pTrace));
 	if (decalName && '\0' != decalName[0] && r_decals->value > 0)
 	{
 		gEngfuncs.pEfxAPI->R_DecalShoot(

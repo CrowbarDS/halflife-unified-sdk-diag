@@ -101,6 +101,7 @@ target_sources(client PRIVATE
 	events.cpp
 	eventscripts.h
 	ev_common.cpp
+	diag_input.cpp
 	ev_hldm.cpp
 	ev_hldm.h
 	Exports.h

@@ -23,6 +23,7 @@
 #include <limits>
 
 #include "cbase.h"
+#include "diag.h"
 #include "shake.h"
 #include "UserMessages.h"
 
@@ -1061,6 +1062,8 @@ void UTIL_DecalTrace(TraceResult* pTrace, int decalNumber)
 	else
 		entityIndex = 0;
 
+	Diag_Decal(pTrace, decalNumber);
+
 	message = TE_DECAL;
 	if (entityIndex != 0)
 	{
@@ -1141,6 +1144,8 @@ void UTIL_GunshotDecalTrace(TraceResult* pTrace, int decalNumber)
 
 	if (pTrace->flFraction == 1.0)
 		return;
+
+	Diag_Decal(pTrace, decalNumber);
 
 	MESSAGE_BEGIN(MSG_PAS, gmsgTempEntity, pTrace->vecEndPos);
 	WRITE_BYTE(TE_GUNSHOTDECAL);

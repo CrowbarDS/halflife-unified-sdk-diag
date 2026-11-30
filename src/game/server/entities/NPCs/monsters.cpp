@@ -23,6 +23,7 @@
 #include "cbase.h"
 #include "nodes.h"
 #include "scripted.h"
+#include "diag.h"
 #include "squadmonster.h"
 
 #define MONSTER_CUT_CORNER_DIST 8 //!< 8 means the monster's bounding box is contained without the box of the node in WC
@@ -436,6 +437,7 @@ CSound* CBaseMonster::PBestScent()
 
 void CBaseMonster::MonsterThink()
 {
+	DiagMonsterScope diagScope(this);
 	pev->nextthink = gpGlobals->time + 0.1; // keep monster thinking.
 
 
@@ -483,6 +485,7 @@ void CBaseMonster::MonsterThink()
 			AILogger->error("Schedule stalled!!");
 	}
 #endif
+	Diag_MonsterThink(this);
 }
 
 void CBaseMonster::MonsterUse(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
@@ -1121,6 +1124,9 @@ void CBaseMonster::SetSequenceByName(const char* szSequence)
 // !!!PERFORMANCE - should we try to load balance this?
 // DON'T USE SETORIGIN!
 #define LOCAL_STEP_SIZE 16
+// The height CheckLocalMove's walk last got to (Diag_LookAhead).
+static float s_diagReachedZ;
+
 int CBaseMonster::CheckLocalMove(const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pTarget, float* pflDist)
 {
 	Vector vecStartPos; // record monster's position before trying the move
@@ -1215,6 +1221,9 @@ int CBaseMonster::CheckLocalMove(const Vector& vecStart, const Vector& vecEnd, C
 	WRITE_COORD(MSG_BROADCAST, vecStart.y);
 	WRITE_COORD(MSG_BROADCAST, vecStart.z);
 	*/
+
+	// (Where its walk got to, for the diagnostic log: Move's look ahead.)
+	s_diagReachedZ = pev->origin.z;
 
 	// since we've actually moved the monster during the check, undo the move.
 	SetOrigin(vecStartPos);
@@ -1336,6 +1345,7 @@ int CBaseMonster::RouteClassify(int iMoveFlag)
 
 bool CBaseMonster::BuildRoute(const Vector& vecGoal, int iMoveFlag, CBaseEntity* pTarget)
 {
+	DiagRouteScope diagRoute(this, "route");
 	float flDist;
 	Vector vecApex;
 	int iLocalMove;
@@ -1349,6 +1359,8 @@ bool CBaseMonster::BuildRoute(const Vector& vecGoal, int iMoveFlag, CBaseEntity*
 
 	// check simple local move
 	iLocalMove = CheckLocalMove(pev->origin, vecGoal, pTarget, &flDist);
+	if (iLocalMove != LOCALMOVE_VALID)
+		Diag_RouteBlocked(this, pev->origin, vecGoal, flDist, gpGlobals->trace_ent, iLocalMove);
 
 	if (iLocalMove == LOCALMOVE_VALID)
 	{
@@ -1656,9 +1668,13 @@ void CBaseMonster::Move(float flInterval)
 	// If this fails, it should be because of some dynamic entity blocking this guy.
 	// We've already checked this path, so we should wait and time out if the entity doesn't move
 	flDist = 0;
-	if (CheckLocalMove(pev->origin, pev->origin + vecDir * flCheckDist, pTargetEnt, &flDist) != LOCALMOVE_VALID)
+	const int iLook = CheckLocalMove(pev->origin, pev->origin + vecDir * flCheckDist, pTargetEnt, &flDist);
+	if (iLook != LOCALMOVE_VALID)
 	{
 		CBaseEntity* pBlocker;
+
+		Diag_LookAhead(this, pev->origin + vecDir * flCheckDist, s_diagReachedZ, m_Route[m_iRouteIndex].vecLocation,
+			iLook, flDist);
 
 		// Can't move, stop
 		Stop();
@@ -1924,7 +1940,11 @@ void CBaseMonster::StartMonster()
 	// Delay drop to floor to make sure each door in the level has had its chance to spawn
 	// Spread think times so that they don't all happen at the same time (Carmack)
 	SetThink(&CBaseMonster::CallMonsterThink);
-	pev->nextthink += RANDOM_FLOAT(0.1, 0.4); // spread think times.
+	{
+		DiagMonsterScope diagScope(this);
+		pev->nextthink += RANDOM_FLOAT(0.1, 0.4); // spread think times.
+	}
+	Diag_MonsterStart(this);
 
 	if (!FStringNull(pev->targetname)) // wait until triggered
 	{
@@ -1998,6 +2018,7 @@ Relationship CBaseMonster::IRelationship(CBaseEntity* pTarget)
 
 bool CBaseMonster::FindCover(Vector vecThreat, Vector vecViewOffset, float flMinDist, float flMaxDist)
 {
+	DiagRouteScope diagRoute(this, "cover");
 	int i;
 	int iMyHullIndex;
 	int iMyNode;
@@ -2094,6 +2115,7 @@ bool CBaseMonster::FindCover(Vector vecThreat, Vector vecViewOffset, float flMin
 
 bool CBaseMonster::BuildNearestRoute(Vector vecThreat, Vector vecViewOffset, float flMinDist, float flMaxDist)
 {
+	DiagRouteScope diagRoute(this, "near");
 	int i;
 	int iMyHullIndex;
 	int iMyNode;

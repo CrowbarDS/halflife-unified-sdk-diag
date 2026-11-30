@@ -46,4 +46,16 @@ int PM_GetPhysEntInfo(int ent);
 
 extern playermove_t* pmove;
 
+// DIAG: what the server's last player move made of a ladder (server/diag.cpp
+// logs it; the client's prediction does not fill it). on: a ladder was
+// touched this move; hit: its trace from the origin to its centre found it
+// (the move went by it), with the normal and fraction found; onfloor: solid
+// under the feet; fwd/right: the climb speeds the buttons asked for.
+struct pm_diag_ladder_t
+{
+	int on, ent, hit, onfloor;
+	float frac, normal[3], fwd, right;
+};
+extern pm_diag_ladder_t pm_diag_ladder;
+
 inline bool g_CheckForPlayerStuck = false;

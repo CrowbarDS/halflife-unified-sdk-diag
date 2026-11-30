@@ -36,6 +36,7 @@
 #include "usercmd.h"
 #include "netadr.h"
 #include "pm_shared.h"
+#include "diag.h"
 #include "UserMessages.h"
 #include "ClientCommandRegistry.h"
 #include "ServerLibrary.h"
@@ -1028,6 +1029,9 @@ void ExecuteClientCommand(edict_t* pEntity)
 	const char* pcmd = CMD_ARGV(0);
 	auto player = ToBasePlayer(pEntity);
 
+	if (Diag_ClientCommand(player, pcmd, CMD_ARGS()))
+		return;
+
 	if (auto clientCommand = g_ClientCommands.Find(pcmd); clientCommand)
 	{
 		if ((clientCommand->Flags & ClientCommandFlag::Cheat) == 0 || UTIL_CheatsAllowed(player, clientCommand->Name))
@@ -1169,7 +1173,10 @@ void PlayerPostThink(edict_t* pEntity)
 	CBasePlayer* pPlayer = ToBasePlayer(pEntity);
 
 	if (pPlayer)
+	{
 		pPlayer->PostThink();
+		Diag_PlayerPostThink(pPlayer);
+	}
 }
 
 void ParmsNewLevel()
@@ -1199,6 +1206,7 @@ void StartFrame()
 		return;
 
 	g_ulFrameCount++;
+	Diag_StartFrame();
 }
 
 void ClientPrecache()
@@ -2134,6 +2142,7 @@ void CmdStart(const edict_t* player, const usercmd_t* cmd, unsigned int random_s
 	}
 
 	pl->random_seed = random_seed;
+	Diag_CmdStart(pl, cmd, random_seed);
 }
 
 /**

@@ -19,6 +19,7 @@
  */
 
 #include "cbase.h"
+#include "diag.h"
 #include "scripted.h"
 #include "nodes.h"
 #include "defaultai.h"
@@ -55,6 +56,7 @@ bool CBaseMonster::FScheduleDone()
 void CBaseMonster::ChangeSchedule(const Schedule_t* pNewSchedule)
 {
 	ASSERT(pNewSchedule != nullptr);
+	Diag_AiEvent(this, "sched", pNewSchedule->pName, m_afConditions, 0);
 
 	m_pSchedule = pNewSchedule;
 	m_iScheduleIndex = 0;
@@ -212,6 +214,9 @@ void CBaseMonster::MaintainSchedule()
 					pNewSchedule = GetScheduleOfType(SCHED_FAIL);
 				// schedule was invalid because the current task failed to start or complete
 				AILogger->debug("Schedule Failed at {}!", m_iScheduleIndex);
+				Diag_AiEvent(this, "fail", m_pSchedule ? m_pSchedule->pName : nullptr,
+					m_pSchedule && m_iScheduleIndex < m_pSchedule->cTasks ? m_pSchedule->pTasklist[m_iScheduleIndex].iTask : -1,
+					m_iScheduleIndex);
 				ChangeSchedule(pNewSchedule);
 			}
 			else
@@ -230,6 +235,7 @@ void CBaseMonster::MaintainSchedule()
 			const Task_t* pTask = GetTask();
 			ASSERT(pTask != nullptr);
 			TaskBegin();
+			Diag_AiEvent(this, "task", nullptr, pTask->iTask, m_iScheduleIndex);
 			StartTask(pTask);
 		}
 

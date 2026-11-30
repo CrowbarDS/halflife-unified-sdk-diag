@@ -14,6 +14,7 @@
  ****/
 
 #include "cbase.h"
+#include "diag.h"
 #include "animation.h"
 #include "studio.h"
 
@@ -123,6 +124,8 @@ void CBaseAnimating::DispatchAnimEvents(float flInterval)
 
 	while ((index = GetAnimationEvent(pmodel, pev, &event, flStart, flEnd, index)) != 0)
 	{
+		if (CBaseMonster* monster = MyMonsterPointer())
+			Diag_AiEvent(monster, "anim", nullptr, event.event, 0);
 		HandleAnimEvent(&event);
 	}
 }

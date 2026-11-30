@@ -13,6 +13,7 @@
  *
  ****/
 #include "cbase.h"
+#include "diag.h"
 #include "ServerLibrary.h"
 #include "UserMessages.h"
 
@@ -96,6 +97,7 @@ void GameDLLInit()
 		return;
 	}
 
+	Diag_Init();
 	CVAR_REGISTER(&displaysoundlist);
 	CVAR_REGISTER(&allow_spectators);
 
